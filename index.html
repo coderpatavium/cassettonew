@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuratore Divisori Cassetto</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 20px;
+      background-color: #f5f5f5;
+      display: flex;
+      gap: 25px;
+      padding: 20px;
+    }
+    .input-section, .output-section {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    .input-section { width: 32%; min-width: 340px; }
+    .output-section { width: 68%; }
+    h1 { font-size: 26px; margin-bottom: 15px; color: #2c3e50; }
+    h2 { font-size: 22px; margin: 18px 0 10px; color: #2c3e50; }
+    h3 { font-size: 18px; margin-bottom: 6px; color: #555; }
+    .param-group {
+      background: #f8f9fa;
+      padding: 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .param-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .param-row:last-child { margin-bottom: 0; }
+    .param-row label {
+      width: 120px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .param-row input, .param-row select {
+      flex: 1;
+      padding: 10px;
+      font-size: 20px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .param-row .unit { font-size: 16px; color: #888; width: 35px; }
+    button {
+      font-size: 20px;
+      padding: 14px 20px;
+      width: 100%;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.85; }
+    .btn-calc { background: #2c3e50; color: white; }
+    .btn-clear { background: #ccc; color: #333; }
+    .btn-print { background: #4CAF50; color: white; }
+    .info-box {
+      background: #eef6ff;
+      border-left: 4px solid #3498db;
+      padding: 12px;
+      border-radius: 4px;
+      margin-top: 15px;
+      font-size: 15px;
+      color: #444;
+      line-height: 1.5;
+    }
+    .error-box {
+      background: #fff0f0;
+      border-left: 4px solid #e74c3c;
+      padding: 12px;
+      border-radius: 4px;
+      margin: 10px 0;
+      font-size: 17px;
+      color: #c0392b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 20px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 18px;
+    }
+    th { background: #2c3e50; color: white; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    .svg-container {
+      width: 100%;
+      overflow-x: auto;
+      margin: 15px 0;
+    }
+    .riepilogo {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .riepilogo-card {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 15px 20px;
+      flex: 1;
+      min-width: 200px;
+      border-left: 4px solid #2c3e50;
+    }
+    .riepilogo-card .val { font-size: 28px; font-weight: bold; color: #2c3e50; }
+    .riepilogo-card .lbl { font-size: 14px; color: #888; }
+    .badge-config {
+      display: inline-block;
+      background: #2c3e50;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 16px;
+      margin-right: 8px;
+    }
+
+    @media print {
+      body { background: white; display: block; padding: 10px; -webkit-print-color-adjust: exact; color-adjust: exact; }
+      .input-section { display: none; }
+      .output-section { width: 100%; box-shadow: none; padding: 0; }
+      h1 { font-size: 20px; }
+      h2 { font-size: 18px; }
+      th, td { padding: 6px 8px; font-size: 14px; }
+      .riepilogo-card .val { font-size: 22px; }
+      @page { margin: 1cm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="input-section">
+    <h1>Configuratore Divisori</h1>
+
+    <div class="param-group">
+      <h3>Dimensioni Cassetto</h3>
+      <div class="param-row">
+        <label>Larghezza (L)</label>
+        <input type="number" id="dimL" value="270" min="200" step="1">
+        <span class="unit">mm</span>
+      </div>
+      <div class="param-row">
+        <label>Profondità (P)</label>
+        <input type="number" id="dimP" value="430" min="200" step="1">
+        <span class="unit">mm</span>
+      </div>
+      <div class="param-row">
+        <label>Altezza (H)</label>
+        <input type="number" id="dimH" value="53" disabled>
+        <span class="unit">mm</span>
+      </div>
+    </div>
+
+    <div class="param-group">
+      <h3>Divisioni</h3>
+      <div class="param-row">
+        <label>Div. su L</label>
+        <select id="divL">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
+      </div>
+      <div class="param-row">
+        <label>Div. su P</label>
+        <select id="divP">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calculate()">Calcola Configurazione</button>
+    <button class="btn-clear" onclick="clearAll()">Pulisci</button>
+    <button class="btn-print" onclick="window.print()">Stampa Risultati</button>
+
+    <div class="info-box">
+      <strong>Note:</strong><br>
+      • I valori L e P vengono arrotondati al multiplo di 5 inferiore.<br>
+      • Le sbordi angolari ammessi vanno da 10 a 30 mm (passo 5).<br>
+      • H al momento fisso a 53 mm.
+    </div>
+  </div>
+
+  <div class="output-section">
+    <h1>Risultati</h1>
+    <div id="outputArea">
+      <p style="color:#aaa; font-style:italic;">Inserisci i dati e premi "Calcola Configurazione"</p>
+    </div>
+  </div>
+
+  <script>
+    // ── CATALOGO ──
+    const LISTELLI = [
+      { cod: 'L0',  len: 180 },
+      { cod: 'L1',  len: 230 },
+      { cod: 'L2',  len: 280 },
+      { cod: 'L3',  len: 330 },
+      { cod: 'L4',  len: 380 },
+      { cod: 'L5',  len: 430 },
+      { cod: 'L6',  len: 480 },
+      { cod: 'L7',  len: 530 },
+      { cod: 'L8',  len: 580 },
+      { cod: 'L9',  len: 630 },
+      { cod: 'L10', len: 680 },
+      { cod: 'L11', len: 730 },
+    ];
+
+    const ANGLE_SIZES = [10, 15, 20, 25, 30];
+    const H_FIXED = 53;
+
+    // Kit code: K{H}-{min}{max}-1
+    function kitCode(a, b) {
+      const lo = Math.min(a, b);
+      const hi = Math.max(a, b);
+      return `K${H_FIXED}-${String(lo).padStart(2,'0')}${String(hi).padStart(2,'0')}-1`;
+    }
+
+    // Find angle code for given L1, L2
+    function angleCode(l1, l2) {
+      const lo = Math.min(l1, l2);
+      const hi = Math.max(l1, l2);
+      const combos = [];
+      for (let a of ANGLE_SIZES) {
+        for (let b of ANGLE_SIZES) {
+          if (b >= a) combos.push([a, b]);
+        }
+      }
+      const idx = combos.findIndex(c => c[0] === lo && c[1] === hi);
+      return idx >= 0 ? `A${idx}` : '??';
+    }
+
+    // Find joint code for given L
+    function jointCode(l) {
+      const idx = ANGLE_SIZES.indexOf(l);
+      return idx >= 0 ? `G${idx}` : '??';
+    }
+
+    // Round down to nearest 5
+    function floorTo5(v) { return Math.floor(v / 5) * 5; }
+
+    // Select best listello for effective dimension
+    function selectListello(dimEff) {
+      let best = null;
+      for (const li of LISTELLI) {
+        if (li.len <= dimEff) best = li;
+      }
+      return best;
+    }
+
+    // Split residue into two sides (each must be 10-30, multiple of 5)
+    function splitResidue(total) {
+      // total = dim_rounded - listello_length
+      const half = total / 2;
+      if (half >= 10 && half <= 30 && half % 5 === 0) {
+        return { left: half, right: half, symmetric: true };
+      }
+      // Asymmetric: floor and ceil to nearest 5
+      const lo = floorTo5(half);
+      const hi = lo + 5;
+      if (lo >= 10 && hi <= 30 && lo + hi === total) {
+        // Verify: lo + hi should equal total
+        // lo = floor5(half), hi = total - lo
+        const actualHi = total - lo;
+        if (actualHi >= 10 && actualHi <= 30 && actualHi % 5 === 0) {
+          return { left: lo, right: actualHi, symmetric: false };
+        }
+      }
+      // Try the other way
+      const altLo = Math.floor(half / 5) * 5;
+      const altHi = total - altLo;
+      if (altLo >= 10 && altLo <= 30 && altHi >= 10 && altHi <= 30 && altLo % 5 === 0 && altHi % 5 === 0) {
+        return { left: altLo, right: altHi, symmetric: altLo === altHi };
+      }
+      return null; // Invalid
+    }
+
+    function calculate() {
+      const rawL = parseInt(document.getElementById('dimL').value) || 0;
+      const rawP = parseInt(document.getElementById('dimP').value) || 0;
+      const divL = parseInt(document.getElementById('divL').value);
+      const divP = parseInt(document.getElementById('divP').value);
+      const out = document.getElementById('outputArea');
+      out.innerHTML = '';
+
+      // Round to 5
+      const L = floorTo5(rawL);
+      const P = floorTo5(rawP);
+
+      if (L < 200 || P < 200) {
+        out.innerHTML = '<div class="error-box">Errore: le dimensioni minime sono 200 x 200 mm.</div>';
+        return;
+      }
+
+      // Effective dimensions (-20 for frame inset)
+      const lEff = L - 20;
+      const pEff = P - 20;
+
+      // Select listelli
+      const lisL = selectListello(lEff);
+      const lisP = selectListello(pEff);
+
+      if (!lisL || !lisP) {
+        out.innerHTML = '<div class="error-box">Errore: dimensione troppo piccola per i listelli disponibili (min 180mm effettivi).</div>';
+        return;
+      }
+
+      // Residues
+      const resL = L - lisL.len;
+      const resP = P - lisP.len;
+
+      const splitL = splitResidue(resL);
+      const splitP = splitResidue(resP);
+
+      if (!splitL) {
+        out.innerHTML = `<div class="error-box">Errore: la larghezza L=${L}mm genera uno sbordo non valido (${resL}mm totale, ${resL/2}mm per lato). Sbordo per lato ammesso: 10-30mm.</div>`;
+        return;
+      }
+      if (!splitP) {
+        out.innerHTML = `<div class="error-box">Errore: la profondità P=${P}mm genera uno sbordo non valido (${resP}mm totale, ${resP/2}mm per lato). Sbordo per lato ammesso: 10-30mm.</div>`;
+        return;
+      }
+
+      // L sides: left/right along L → these will be L1 of the angle
+      // P sides: top/bottom along P → these will be L2 of the angle
+      const lLeft = splitL.left;
+      const lRight = splitL.right;
+      const pTop = splitP.left;
+      const pBottom = splitP.right;
+
+      // ── DISTINTA LISTELLI ──
+      // Bars running along L direction: (divP + 1) bars, each of length lisL
+      // Bars running along P direction: (divL + 1) bars, each of length lisP
+      const qtyBarsL = divP + 1;  // horizontal bars
+      const qtyBarsP = divL + 1;  // vertical bars
+
+      // ── KIT UNIONE (4 angoli) ──
+      // Corner: top-left (lLeft, pTop), top-right (lRight, pTop),
+      //         bottom-left (lLeft, pBottom), bottom-right (lRight, pBottom)
+      const corners = [
+        { name: 'Alto-Sx',   l1: lLeft,  l2: pTop },
+        { name: 'Alto-Dx',   l1: lRight, l2: pTop },
+        { name: 'Basso-Sx',  l1: lLeft,  l2: pBottom },
+        { name: 'Basso-Dx',  l1: lRight, l2: pBottom },
+      ];
+
+      // Group kits
+      const kitMap = {};
+      for (const c of corners) {
+        const code = kitCode(c.l1, c.l2);
+        if (!kitMap[code]) {
+          kitMap[code] = { code, l1: Math.min(c.l1, c.l2), l2: Math.max(c.l1, c.l2), qty: 0, corners: [] };
+        }
+        kitMap[code].qty++;
+        kitMap[code].corners.push(c.name);
+      }
+      const kits = Object.values(kitMap);
+
+      // ── CONFIG BADGE ──
+      const configStr = `L ${L}  P ${P}  Div. ${divL}×${divP}  H ${H_FIXED}`;
+
+      // ── RENDER ──
+      let html = '';
+
+      // Riepilogo
+      html += `<div style="margin-bottom:15px;"><span class="badge-config">${configStr}</span></div>`;
+      if (L !== rawL || P !== rawP) {
+        html += `<div class="info-box" style="margin-bottom:15px;">Valori arrotondati: L ${rawL} → ${L} mm, P ${rawP} → ${P} mm</div>`;
+      }
+
+      html += '<div class="riepilogo">';
+      html += `<div class="riepilogo-card"><div class="lbl">Listello L</div><div class="val">${lisL.cod} (${lisL.len}mm)</div></div>`;
+      html += `<div class="riepilogo-card"><div class="lbl">Listello P</div><div class="val">${lisP.cod} (${lisP.len}mm)</div></div>`;
+      html += `<div class="riepilogo-card"><div class="lbl">Sbordo L</div><div class="val">${lLeft}${splitL.symmetric ? '' : ' / '+lRight} mm</div></div>`;
+      html += `<div class="riepilogo-card"><div class="lbl">Sbordo P</div><div class="val">${pTop}${splitP.symmetric ? '' : ' / '+pBottom} mm</div></div>`;
+      html += '</div>';
+
+      // Tabella Listelli
+      html += '<h2>DISTINTA LISTELLI</h2>';
+      html += '<table><tr><th>Codice</th><th>Q.tà</th><th>Lunghezza</th><th>H</th><th>Direzione</th></tr>';
+      html += `<tr><td>${lisL.cod}</td><td>${qtyBarsL}</td><td>${lisL.len} mm</td><td>${H_FIXED} mm</td><td>Lungo L (orizzontale)</td></tr>`;
+      html += `<tr><td>${lisP.cod}</td><td>${qtyBarsP}</td><td>${lisP.len} mm</td><td>${H_FIXED} mm</td><td>Lungo P (verticale)</td></tr>`;
+      const totBars = qtyBarsL + qtyBarsP;
+      html += `<tr style="font-weight:bold;background:#eee;"><td colspan="1">TOTALE</td><td>${totBars}</td><td colspan="3"></td></tr>`;
+      html += '</table>';
+
+      // Tabella Kit Unione
+      html += '<h2>DISTINTA KIT UNIONE</h2>';
+      html += '<table><tr><th>Codice Kit</th><th>Q.tà</th><th>L1 (mm)</th><th>L2 (mm)</th><th>Posizione</th></tr>';
+      for (const k of kits) {
+        html += `<tr><td>${k.code}</td><td>${k.qty}</td><td>${k.l1}</td><td>${k.l2}</td><td>${k.corners.join(', ')}</td></tr>`;
+      }
+      html += '</table>';
+
+      // Dettaglio componenti kit
+      html += '<h2>DETTAGLIO COMPONENTI</h2>';
+      html += '<table><tr><th>Kit</th><th>Q.tà Kit</th><th>Angolo</th><th>Q.tà Ang.</th><th>Giunto 1</th><th>Giunto 2</th></tr>';
+      for (const k of kits) {
+        const aC = angleCode(k.l1, k.l2);
+        const isSymm = k.l1 === k.l2;
+        const angQty = isSymm ? 2 : 1;
+        const g1 = isSymm ? '—' : jointCode(k.l1) + ` (${k.l1}mm)`;
+        const g2 = isSymm ? '—' : jointCode(k.l2) + ` (${k.l2}mm)`;
+        html += `<tr><td>${k.code}</td><td>${k.qty}</td><td>${aC} (${k.l1}×${k.l2})</td><td>${angQty}${isSymm ? ' (simm.)' : ''}</td><td>${g1}</td><td>${g2}</td></tr>`;
+      }
+      html += '</table>';
+
+      // ── GRAFICA SVG ──
+      html += '<h2>VISTA DALL\'ALTO</h2>';
+      html += renderSVG(L, P, lisL.len, lisP.len, lLeft, lRight, pTop, pBottom, divL, divP);
+
+      out.innerHTML = html;
+    }
+
+    function renderSVG(L, P, barL, barP, lLeft, lRight, pTop, pBottom, divL, divP) {
+      const margin = 60;
+      const maxW = 700;
+      const scale = Math.min((maxW - 2 * margin) / L, (500 - 2 * margin) / P);
+      const w = L * scale + 2 * margin;
+      const h = P * scale + 2 * margin;
+      const ox = margin;
+      const oy = margin;
+
+      const BAR_W = 4; // bar thickness in pixels
+      const CORNER_COLOR = '#e74c3c';
+      const BAR_H_COLOR = '#3498db';
+      const BAR_V_COLOR = '#2ecc71';
+      const BG_CELL = '#f0f7ff';
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="max-width:${maxW}px; width:100%; height:auto; font-family:Arial,sans-serif;">`;
+
+      // Background
+      svg += `<rect x="${ox}" y="${oy}" width="${L*scale}" height="${P*scale}" fill="#fafafa" stroke="#ccc" stroke-width="1"/>`;
+
+      // Cell backgrounds
+      const cellXs = getCellPositions(L, barL, lLeft, lRight, divL, scale, ox);
+      const cellYs = getCellPositions(P, barP, pTop, pBottom, divP, scale, oy);
+      for (let ci = 0; ci < cellXs.length - 1; ci++) {
+        for (let ri = 0; ri < cellYs.length - 1; ri++) {
+          const cx = cellXs[ci];
+          const cy = cellYs[ri];
+          const cw = cellXs[ci + 1] - cx;
+          const ch = cellYs[ri + 1] - cy;
+          svg += `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" fill="${BG_CELL}" stroke="none" rx="2"/>`;
+        }
+      }
+
+      // Horizontal bars (along L, spanning barL)
+      const hBarPositions = getBarPositions(P, barP, pTop, pBottom, divP, scale, oy);
+      const hBarStartX = ox + lLeft * scale;
+      const hBarLen = barL * scale;
+      for (const yPos of hBarPositions) {
+        svg += `<rect x="${hBarStartX}" y="${yPos - BAR_W/2}" width="${hBarLen}" height="${BAR_W}" fill="${BAR_H_COLOR}" rx="1"/>`;
+      }
+
+      // Vertical bars (along P, spanning barP)
+      const vBarPositions = getBarPositions(L, barL, lLeft, lRight, divL, scale, ox);
+      const vBarStartY = oy + pTop * scale;
+      const vBarLen = barP * scale;
+      for (const xPos of vBarPositions) {
+        svg += `<rect x="${xPos - BAR_W/2}" y="${vBarStartY}" width="${BAR_W}" height="${vBarLen}" fill="${BAR_V_COLOR}" rx="1"/>`;
+      }
+
+      // Corner kits (4 corners)
+      const cornerSize = 8;
+      const cornerPositions = [
+        { x: hBarStartX, y: vBarStartY, label: `${lLeft}×${pTop}` },
+        { x: hBarStartX + hBarLen, y: vBarStartY, label: `${lRight}×${pTop}` },
+        { x: hBarStartX, y: vBarStartY + vBarLen, label: `${lLeft}×${pBottom}` },
+        { x: hBarStartX + hBarLen, y: vBarStartY + vBarLen, label: `${lRight}×${pBottom}` },
+      ];
+      for (const cp of cornerPositions) {
+        svg += `<rect x="${cp.x - cornerSize/2}" y="${cp.y - cornerSize/2}" width="${cornerSize}" height="${cornerSize}" fill="${CORNER_COLOR}" rx="2"/>`;
+      }
+
+      // Dimension annotations
+      const fontSize = 11;
+      const dimColor = '#666';
+      // L dimension (top)
+      svg += `<line x1="${ox}" y1="${oy - 20}" x2="${ox + L*scale}" y2="${oy - 20}" stroke="${dimColor}" stroke-width="1" marker-start="url(#arrowL)" marker-end="url(#arrowR)"/>`;
+      svg += `<text x="${ox + L*scale/2}" y="${oy - 26}" text-anchor="middle" font-size="${fontSize}" fill="${dimColor}" font-weight="bold">L = ${L} mm</text>`;
+      // P dimension (left)
+      svg += `<line x1="${ox - 20}" y1="${oy}" x2="${ox - 20}" y2="${oy + P*scale}" stroke="${dimColor}" stroke-width="1"/>`;
+      svg += `<text x="${ox - 26}" y="${oy + P*scale/2}" text-anchor="middle" font-size="${fontSize}" fill="${dimColor}" font-weight="bold" transform="rotate(-90,${ox - 26},${oy + P*scale/2})">P = ${P} mm</text>`;
+
+      // Sbordo labels
+      const sLbl = 10;
+      // Left sbordo
+      svg += `<text x="${ox + lLeft*scale/2}" y="${oy + P*scale + 18}" text-anchor="middle" font-size="${sLbl}" fill="${CORNER_COLOR}">${lLeft}</text>`;
+      // Right sbordo
+      svg += `<text x="${ox + L*scale - lRight*scale/2}" y="${oy + P*scale + 18}" text-anchor="middle" font-size="${sLbl}" fill="${CORNER_COLOR}">${lRight}</text>`;
+      // Top sbordo
+      svg += `<text x="${ox + L*scale + 14}" y="${oy + pTop*scale/2 + 4}" text-anchor="middle" font-size="${sLbl}" fill="${CORNER_COLOR}">${pTop}</text>`;
+      // Bottom sbordo
+      svg += `<text x="${ox + L*scale + 14}" y="${oy + P*scale - pBottom*scale/2 + 4}" text-anchor="middle" font-size="${sLbl}" fill="${CORNER_COLOR}">${pBottom}</text>`;
+
+      // Bar length labels (inside first cell)
+      svg += `<text x="${ox + lLeft*scale + hBarLen/2}" y="${oy + P*scale + 30}" text-anchor="middle" font-size="${sLbl}" fill="${BAR_H_COLOR}" font-weight="bold">Listello ${barL}mm</text>`;
+      svg += `<text x="${ox + L*scale + 32}" y="${oy + pTop*scale + vBarLen/2 + 4}" text-anchor="middle" font-size="${sLbl}" fill="${BAR_V_COLOR}" font-weight="bold" transform="rotate(-90,${ox + L*scale + 32},${oy + pTop*scale + vBarLen/2})">Listello ${barP}mm</text>`;
+
+      // Legend
+      const ly = h - 15;
+      svg += `<rect x="${ox}" y="${ly}" width="12" height="8" fill="${BAR_H_COLOR}" rx="1"/>`;
+      svg += `<text x="${ox + 16}" y="${ly + 8}" font-size="10" fill="#555">Barra oriz.</text>`;
+      svg += `<rect x="${ox + 90}" y="${ly}" width="12" height="8" fill="${BAR_V_COLOR}" rx="1"/>`;
+      svg += `<text x="${ox + 106}" y="${ly + 8}" font-size="10" fill="#555">Barra vert.</text>`;
+      svg += `<rect x="${ox + 190}" y="${ly}" width="8" height="8" fill="${CORNER_COLOR}" rx="1"/>`;
+      svg += `<text x="${ox + 202}" y="${ly + 8}" font-size="10" fill="#555">Kit angolo</text>`;
+
+      svg += '</svg>';
+      return `<div class="svg-container">${svg}</div>`;
+    }
+
+    // Get bar center positions along one axis
+    function getBarPositions(totalDim, barLen, sideA, sideB, divCount, scale, offset) {
+      // Bars are evenly spaced within the bar span
+      const positions = [];
+      const startPos = offset + sideA * scale;
+      const span = barLen * scale;
+      for (let i = 0; i <= divCount; i++) {
+        positions.push(startPos + (span * i / divCount));
+      }
+      return positions;
+    }
+
+    // Get cell edge positions for shading
+    function getCellPositions(totalDim, barLen, sideA, sideB, divCount, scale, offset) {
+      return getBarPositions(totalDim, barLen, sideA, sideB, divCount, scale, offset);
+    }
+
+    function clearAll() {
+      document.getElementById('dimL').value = 270;
+      document.getElementById('dimP').value = 430;
+      document.getElementById('divL').value = 3;
+      document.getElementById('divP').value = 3;
+      document.getElementById('outputArea').innerHTML = '<p style="color:#aaa; font-style:italic;">Inserisci i dati e premi "Calcola Configurazione"</p>';
+    }
+  </script>
+</body>
+</html>
